@@ -217,6 +217,11 @@ public class FEntwumSOptions implements ILayoutMetaDataProvider {
 			null
 	);
 
+	public static final IProperty<Double> ACTUAL_WIDTH = new Property<>(
+			"de.thkoeln.fentwums.netlist.backend.actual-width",
+			0.0d
+	);
+
 	@Override
 	public void apply(Registry registry) {
 		registry.register(new LayoutOptionData.Builder()
@@ -544,6 +549,16 @@ public class FEntwumSOptions implements ILayoutMetaDataProvider {
 				.type(LayoutOptionData.Type.UNDEFINED)
 				.optionClass(List.class)
 				.targets(EnumSet.of(LayoutOptionData.Target.EDGES))
+				.visibility(LayoutOptionData.Visibility.HIDDEN)
+				.create()
+		);
+
+		registry.register(new LayoutOptionData.Builder()
+				.id("de.thkoeln.fentwums.netlist.backend.actual-width")
+				.defaultValue(0.0d)
+				.type(LayoutOptionData.Type.DOUBLE)
+				.optionClass(Double.class)
+				.targets(EnumSet.allOf(LayoutOptionData.Target.class))
 				.visibility(LayoutOptionData.Visibility.HIDDEN)
 				.create()
 		);
