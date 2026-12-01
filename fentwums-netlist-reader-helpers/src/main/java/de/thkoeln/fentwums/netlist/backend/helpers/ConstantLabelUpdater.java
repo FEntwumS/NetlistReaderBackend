@@ -81,6 +81,7 @@ public class ConstantLabelUpdater {
 
 				// Add the label
 				ElkLabel constLabel = ElkElementCreator.createNewEdgeLabel(labelContents, dummyEdge, settings);
+				constLabel.setProperty(FEntwumSOptions.ACTUAL_WIDTH, constLabel.getWidth());
 				constLabel.setDimensions(constLabel.getWidth() - 10.0d, 0.1d);
 
 				// Modify the ports
