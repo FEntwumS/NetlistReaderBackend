@@ -124,7 +124,7 @@ public class HierarchicalOrchestrator implements IGraphCreator {
         }
 
         return ElkGraphJson.forGraph(root).omitLayout(false).omitZeroDimension(true)
-                .omitZeroPositions(true).shortLayoutOptionKeys(true).prettyPrint(false).toJson();
+                .omitZeroPositions(true).shortLayoutOptionKeys(true).prettyPrint(false).omitUnknownLayoutOptions(false).toJson();
     }
 
     @Override
