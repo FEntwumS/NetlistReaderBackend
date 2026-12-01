@@ -833,7 +833,7 @@ public class ElkElementCreator {
 			Map<Integer, List<NetAssociation>> bundledAssociations = edge.getProperty(FEntwumSOptions.BUNDLED_NET_ASSOCIATIONS);
 
 			if (bundledAssociations == null) {
-				bundledAssociations = new HashMap<>();
+				bundledAssociations = new NetAssociationMap();
 
 				edge.setProperty(FEntwumSOptions.BUNDLED_NET_ASSOCIATIONS, bundledAssociations);
 			}

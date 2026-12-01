@@ -537,5 +537,15 @@ public class FEntwumSOptions implements ILayoutMetaDataProvider {
 				.visibility(LayoutOptionData.Visibility.HIDDEN)
 				.create()
 		);
+
+		registry.register(new LayoutOptionData.Builder()
+				.id("de.thkoeln.fentwums.netlist.backend.bundled-net-associations")
+				.defaultValue(null)
+				.type(LayoutOptionData.Type.UNDEFINED)
+				.optionClass(List.class)
+				.targets(EnumSet.of(LayoutOptionData.Target.EDGES))
+				.visibility(LayoutOptionData.Visibility.HIDDEN)
+				.create()
+		);
 	}
 }
