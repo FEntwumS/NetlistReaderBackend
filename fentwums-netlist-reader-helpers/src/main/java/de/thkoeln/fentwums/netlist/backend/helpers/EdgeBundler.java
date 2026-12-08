@@ -487,6 +487,22 @@ public class EdgeBundler {
 				edgeList.addAll(crossingPort.getIncomingEdges());
 			}
 
+			edgeList.removeAll(edgeList.stream().filter(e -> {
+				if (e.getSources().size() != 1 || e.getTargets().size() != 1) {
+					return false;
+				}
+
+				if (((ElkPort) e.getSources().getFirst()).getParent() != ((ElkPort) e.getTargets().getFirst()).getParent()) {
+					return false;
+				}
+
+				if (((ElkPort) e.getSources().getFirst()).getProperty(CoreOptions.PORT_SIDE) != ((ElkPort) e.getTargets().getFirst()).getProperty(CoreOptions.PORT_SIDE)) {
+					return false;
+				}
+
+				return true;
+			}).toList());
+
 			HashMap<ElkNode, HashMap<String, List<PortEdgeAssociation>>> destNodePortMap = new HashMap<>();
 
 			for (ElkEdge e : edgeList) {
