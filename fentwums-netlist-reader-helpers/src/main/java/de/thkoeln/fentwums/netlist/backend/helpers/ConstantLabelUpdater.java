@@ -14,6 +14,9 @@ import org.eclipse.elk.graph.ElkPort;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.math.BigInteger;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.List;
 
 public class ConstantLabelUpdater {
@@ -59,7 +62,7 @@ public class ConstantLabelUpdater {
 
 				ElkEdge toRemoveEdge = p.getIncomingEdges().getFirst();
 				ElkNode toRemoveNode = ((ElkPort) toRemoveEdge.getSources().getFirst()).getParent();
-				String labelContents = toRemoveNode.getLabels().getFirst().getText();
+				String labelContents = formatLabelContents(toRemoveNode.getLabels().getFirst().getText());
 
 				// Remove the edge
 				entityInstance.getContainedEdges().remove(toRemoveEdge);
@@ -89,5 +92,59 @@ public class ConstantLabelUpdater {
 			}
 
 		}
+	}
+
+	private static String formatLabelContents(String labelContents) {
+		if (labelContents.contains("_") || labelContents.contains("'")) {
+			return labelContents;
+		}
+
+		StringBuilder sb = new StringBuilder();
+		int numberOfChars = labelContents.length();
+
+		if (numberOfChars == 0) {
+			return "";
+		}
+
+		if (!labelContents.replaceAll("[01]", "").isEmpty() || numberOfChars < 4) {
+			if (labelContents.replaceAll("[xz]", "").isEmpty()) {
+				sb.append(numberOfChars);
+				sb.append("'h");
+				sb.append(labelContents.charAt(0));
+			} else {
+				int offset = numberOfChars % 4;
+
+				if (offset == 0 && numberOfChars > 4) {
+					offset = 4;
+				}
+
+				sb.append(labelContents, 0, offset);
+
+				for (int i = offset; i + 3 <= numberOfChars; i += 4) {
+					sb.append('_');
+					sb.append(labelContents, i, i + 4);
+				}
+			}
+		} else {
+			sb.append(numberOfChars);
+			sb.append("'h");
+
+			String hexValue = new BigInteger(labelContents, 2).toString(16);
+			numberOfChars = hexValue.length();
+			int offset = numberOfChars % 2;
+
+			if (offset == 0 && numberOfChars > 2) {
+				offset = 2;
+			}
+
+			sb.append(hexValue, 0, offset);
+
+			for (int i = offset; i + 1 <= numberOfChars; i += 2) {
+				sb.append('_');
+				sb.append(hexValue, i, i + 2);
+			}
+		}
+
+		return sb.toString();
 	}
 }
