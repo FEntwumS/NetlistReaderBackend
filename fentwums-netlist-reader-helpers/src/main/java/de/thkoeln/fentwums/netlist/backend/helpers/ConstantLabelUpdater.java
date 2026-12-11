@@ -1,5 +1,6 @@
 package de.thkoeln.fentwums.netlist.backend.helpers;
 
+import de.thkoeln.fentwums.netlist.backend.datatypes.LabelFormat;
 import de.thkoeln.fentwums.netlist.backend.datatypes.NetlistCreationSettings;
 import de.thkoeln.fentwums.netlist.backend.elkoptions.FEntwumSOptions;
 import de.thkoeln.fentwums.netlist.backend.elkoptions.PortShape;
@@ -15,8 +16,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.math.BigInteger;
-import java.nio.charset.StandardCharsets;
-import java.util.Arrays;
 import java.util.List;
 
 public class ConstantLabelUpdater {
@@ -62,7 +61,7 @@ public class ConstantLabelUpdater {
 
 				ElkEdge toRemoveEdge = p.getIncomingEdges().getFirst();
 				ElkNode toRemoveNode = ((ElkPort) toRemoveEdge.getSources().getFirst()).getParent();
-				String labelContents = formatLabelContents(toRemoveNode.getLabels().getFirst().getText());
+				String labelContents = formatLabelContents(toRemoveNode.getLabels().getFirst().getText(), LabelFormat.Verilog);
 
 				// Remove the edge
 				entityInstance.getContainedEdges().remove(toRemoveEdge);
@@ -94,7 +93,21 @@ public class ConstantLabelUpdater {
 		}
 	}
 
-	private static String formatLabelContents(String labelContents) {
+	public static String formatLabelContents(String labelContents, LabelFormat format) {
+        return switch (format) {
+            case Verilog -> formatVerilogLabelContents(labelContents);
+            default -> {
+                logger.atError()
+                        .setMessage("Unhandled format {} for label with contents {}")
+                        .addArgument(format.toString())
+                        .addArgument(labelContents)
+                        .log();
+                yield "";
+            }
+        };
+	}
+
+	private static String formatVerilogLabelContents(String labelContents) {
 		if (labelContents.contains("_") || labelContents.contains("'")) {
 			return labelContents;
 		}
@@ -129,20 +142,52 @@ public class ConstantLabelUpdater {
 			sb.append(numberOfChars);
 			sb.append("'h");
 
-			String hexValue = new BigInteger(labelContents, 2).toString(16);
-			numberOfChars = hexValue.length();
-			int offset = numberOfChars % 2;
+			if (labelContents.replace("1", "").isEmpty() || labelContents.replace("0", "").isEmpty()) {
+				sb.append(labelContents.charAt(0));
+			} else {
+				String hexValue = binaryStringToHex(labelContents);
+				numberOfChars = hexValue.length();
+				int offset = numberOfChars % 2;
 
-			if (offset == 0 && numberOfChars > 2) {
-				offset = 2;
+				if (offset == 0 && numberOfChars > 1) {
+					offset = 2;
+				}
+
+				sb.append(hexValue, 0, offset);
+
+				for (int i = offset; i + 1 < numberOfChars; i += 2) {
+					sb.append('_');
+					sb.append(hexValue, i, i + 2);
+				}
 			}
+		}
 
-			sb.append(hexValue, 0, offset);
+		return sb.toString();
+	}
 
-			for (int i = offset; i + 1 <= numberOfChars; i += 2) {
-				sb.append('_');
-				sb.append(hexValue, i, i + 2);
-			}
+	private static String binaryStringToHex(String binaryString) {
+		if (!binaryString.replaceAll("[01]", "").isEmpty()) {
+			logger.atError()
+					.setMessage("Binary String {} contains invalid characters")
+					.addArgument(binaryString)
+					.log();
+
+			return  "";
+		}
+
+		StringBuilder sb = new StringBuilder();
+
+		int numChars = binaryString.length();
+		int offset = numChars % 4;
+		String padding = "000";
+		String paddedBinaryString = padding.substring(0, offset) + binaryString;
+		numChars = binaryString.length();
+
+		for (int i = 0; i + 3 <= numChars; i += 4) {
+			String currentSegment =  binaryString.substring(i, i + 4);
+			String currentSegmentInHex = new BigInteger(currentSegment, 2).toString(16);
+
+			sb.append(currentSegmentInHex);
 		}
 
 		return sb.toString();
