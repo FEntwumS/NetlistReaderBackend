@@ -139,23 +139,35 @@ public class ConstantLabelUpdater {
 				}
 			}
 		} else {
-			sb.append(numberOfChars);
-			sb.append("'h");
-
 			if (labelContents.replace("1", "").isEmpty() || labelContents.replace("0", "").isEmpty()) {
+				sb.append("'");
 				sb.append(labelContents.charAt(0));
 			} else {
+				sb.append(numberOfChars);
+				sb.append("'h");
+
 				String hexValue = binaryStringToHex(labelContents);
 				numberOfChars = hexValue.length();
-				int offset = numberOfChars % 2;
 
-				if (offset == 0 && numberOfChars > 1) {
+				int startIndex = 0;
+
+				for (int i = 0; i < numberOfChars - 2; i ++) {
+                    if (hexValue.charAt(i) != '0') {
+                        break;
+                    }
+
+					startIndex++;
+                }
+
+				int offset = (numberOfChars - startIndex) % 2;
+
+				if (offset == 0 && (numberOfChars - startIndex) > 1) {
 					offset = 2;
 				}
 
-				sb.append(hexValue, 0, offset);
+				sb.append(hexValue, startIndex, startIndex + offset);
 
-				for (int i = offset; i + 1 < numberOfChars; i += 2) {
+				for (int i = startIndex + offset; i + 1 < numberOfChars; i += 2) {
 					sb.append('_');
 					sb.append(hexValue, i, i + 2);
 				}

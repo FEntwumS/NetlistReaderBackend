@@ -18,10 +18,11 @@ public class ConstantLabelUpdaterTests {
 
         arguments.add(Arguments.of("1", LabelFormat.Verilog, "1"));
         arguments.add(Arguments.of("0", LabelFormat.Verilog, "0"));
-        arguments.add(Arguments.of("11111111", LabelFormat.Verilog, "8'h1"));
+        arguments.add(Arguments.of("11111111", LabelFormat.Verilog, "'1"));
         arguments.add(Arguments.of("xxxxxxxx", LabelFormat.Verilog, "8'hx"));
         arguments.add(Arguments.of("00000001", LabelFormat.Verilog, "8'h01"));
         arguments.add(Arguments.of("10000000000000000", LabelFormat.Verilog, "17'h1_00_00"));
+        arguments.add(Arguments.of("00000000000000010", LabelFormat.Verilog, "17'h02"));
 
         return  arguments.stream();
     }
@@ -38,7 +39,7 @@ public class ConstantLabelUpdaterTests {
         int currentRepetition = repetitionInfo.getCurrentRepetition() + 3;
         sb.repeat("1", currentRepetition);
 
-        String expected = currentRepetition + "'h1";
+        String expected = "'1";
 
         assertEquals(expected, ConstantLabelUpdater.formatLabelContents(sb.toString(), LabelFormat.Verilog));
     }
@@ -49,7 +50,7 @@ public class ConstantLabelUpdaterTests {
         int currentRepetition = repetitionInfo.getCurrentRepetition() + 3;
         sb.repeat("0", currentRepetition);
 
-        String expected = currentRepetition + "'h0";
+        String expected = "'0";
 
         assertEquals(expected, ConstantLabelUpdater.formatLabelContents(sb.toString(), LabelFormat.Verilog));
     }
