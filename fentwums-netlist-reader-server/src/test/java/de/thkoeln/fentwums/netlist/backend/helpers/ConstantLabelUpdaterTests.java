@@ -21,6 +21,7 @@ public class ConstantLabelUpdaterTests {
         arguments.add(Arguments.of("11111111", LabelFormat.Verilog, "8'h1"));
         arguments.add(Arguments.of("xxxxxxxx", LabelFormat.Verilog, "8'hx"));
         arguments.add(Arguments.of("00000001", LabelFormat.Verilog, "8'h01"));
+        arguments.add(Arguments.of("10000000000000000", LabelFormat.Verilog, "17'h1_00_00"));
 
         return  arguments.stream();
     }
