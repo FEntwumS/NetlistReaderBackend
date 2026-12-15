@@ -178,13 +178,13 @@ public class ConstantLabelUpdater {
 		StringBuilder sb = new StringBuilder();
 
 		int numChars = binaryString.length();
-		int offset = numChars % 4;
+		int offset = (4 - (numChars % 4)) % 4;
 		String padding = "000";
 		String paddedBinaryString = padding.substring(0, offset) + binaryString;
-		numChars = binaryString.length();
+		numChars = paddedBinaryString.length();
 
 		for (int i = 0; i + 3 <= numChars; i += 4) {
-			String currentSegment =  binaryString.substring(i, i + 4);
+			String currentSegment =  paddedBinaryString.substring(i, i + 4);
 			String currentSegmentInHex = new BigInteger(currentSegment, 2).toString(16);
 
 			sb.append(currentSegmentInHex);
